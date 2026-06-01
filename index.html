@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital Mürşid - İslami Rehberiniz</title>
+    <meta name="description" content="Namaz vakitleri, Kur'an-ı Kerim, günlük ayet, hadis ve dua ile İslami rehberiniz Dijital Mürşid.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Amiri+Quran&family=Lateef:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;700&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="login-container">
+            <div class="logo-large"><i class="fa-solid fa-moon"></i> Mürşid-i Dijital</div>
+            <p style="color:var(--text-muted); margin-bottom:30px;">İslami rehberinize hoş geldiniz</p>
+            
+            <div id="login-form">
+                <div style="margin-bottom:20px; text-align: left;">
+                    <label style="display:block; color:var(--gold-primary); margin-bottom:8px; font-weight:500;">Kullanıcı Adı</label>
+                    <input type="text" id="login-username" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-main); font-size:14px; outline:none; text-align: center;" placeholder="Kullanıcı adınız">
+                </div>
+                <div style="margin-bottom:25px; text-align: left;">
+                    <label style="display:block; color:var(--gold-primary); margin-bottom:8px; font-weight:500;">Şifre</label>
+                    <input type="password" id="login-password" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-main); font-size:14px; outline:none; text-align: center;" placeholder="Şifreniz">
+                </div>
+                <div style="text-align: center;">
+                    <button onclick="app.login()" class="btn-primary" style="padding:14px 40px; font-size:16px; border-radius:12px;">Giriş Yap</button>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="app.googleSignIn()" class="btn-primary" style="padding:12px 30px; font-size:14px; border-radius:12px; background:#4285f4; border:none;">
+                        <i class="fa-brands fa-google"></i> Google ile Giriş
+                    </button>
+                </div>
+                <p style="margin-top:20px; color:var(--text-muted); font-size:13px; text-align: center;">Hesabınız yok mu? <a href="#" onclick="app.showRegister()" style="color:var(--gold-primary);">Kayıt Ol</a></p>
+            </div>
+            
+            <div id="register-form" class="hidden">
+                <div style="margin-bottom:20px; text-align: left;">
+                    <label style="display:block; color:var(--gold-primary); margin-bottom:8px; font-weight:500;">Kullanıcı Adı</label>
+                    <input type="text" id="register-username" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-main); font-size:14px; outline:none; text-align: center;" placeholder="Kullanıcı adınız">
+                </div>
+                <div style="margin-bottom:20px; text-align: left;">
+                    <label style="display:block; color:var(--gold-primary); margin-bottom:8px; font-weight:500;">E-posta</label>
+                    <input type="email" id="register-email" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-main); font-size:14px; outline:none; text-align: center;" placeholder="E-posta adresiniz">
+                </div>
+                <div style="margin-bottom:25px; text-align: left;">
+                    <label style="display:block; color:var(--gold-primary); margin-bottom:8px; font-weight:500;">Şifre</label>
+                    <input type="password" id="register-password" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-main); font-size:14px; outline:none; text-align: center;" placeholder="Şifreniz">
+                </div>
+                <div style="text-align: center;">
+                    <button onclick="app.register()" class="btn-primary" style="padding:14px 40px; font-size:16px; border-radius:12px;">Kayıt Ol</button>
+                </div>
+                <p style="margin-top:20px; color:var(--text-muted); font-size:13px; text-align: center;">Zaten hesabınız var mı? <a href="#" onclick="app.showLogin()" style="color:var(--gold-primary);">Giriş Yap</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard-screen" class="screen active">
+        <header class="app-header">
+            <div class="logo"><i class="fa-solid fa-moon"></i> Mürşid-i Dijital</div>
+            <div class="header-actions">
+                <select id="language-selector" onchange="app.changeLanguage(this.value)" style="padding:8px 12px; border-radius:8px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--gold-primary); font-size:14px; cursor:pointer; outline:none;">
+                    <option value="tr">🇹🇷 Türkçe</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="ur">🇵🇰 اردو</option>
+                </select>
+                <button onclick="app.openQuran()" class="btn-icon" title="Kuran-ı Kerim"><i class="fa-solid fa-book-quran"></i></button>
+                <button onclick="app.openBiographies()" class="btn-icon" title="Peygamberler & Alimler"><i class="fa-solid fa-scroll"></i></button>
+                <button onclick="app.toggleChatbot()" class="btn-icon" title="Çelebi"><i class="fa-solid fa-robot"></i></button>
+                <button onclick="app.toggleSettings()" class="btn-icon" title="İslami Menü"><i class="fa-solid fa-bars"></i></button>
+                <div class="user-profile" id="user-profile-display" onclick="app.openUserProfile()" style="cursor: pointer;"></div>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <!-- Namaz Vakitleri Section -->
+            <section class="main-card">
+                <div class="card-header" style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <h2 id="location-name">Kocaeli, Körfez</h2>
+                        <p class="date" id="current-date">-- -- ----</p>
+                        <p class="hicri-date" id="hicri-date" style="color:var(--gold-primary); font-size:14px; margin-top:5px; font-weight:600;"></p>
+                    </div>
+                </div>
+                <div class="location-selector">
+                    <div class="header-group">
+                        <label for="province">İl:</label>
+                        <select id="province" onchange="app.updateDistricts()"><option value="">İl Seçiniz</option></select>
+                    </div>
+                    <div class="header-group">
+                        <label for="district">İlçe:</label>
+                        <select id="district" onchange="app.onDistrictChange()"><option value="">İlçe Seçiniz</option></select>
+                    </div>
+                    <button onclick="app.useCurrentLocation()" class="btn-icon" title="Konumumu Kullan" style="margin-top:22px;"><i class="fa-solid fa-location-crosshairs"></i></button>
+                    <button id="ezan-sound-btn" onclick="app.toggleEzanSound()" class="btn-icon" title="Ezan Sesini Aç/Kapat" style="margin-top:22px;"><i class="fa-solid fa-volume-xmark" style="color: #ef5350;"></i></button>
+                </div>
+                <div class="current-prayer">
+                    <h1 id="next-prayer-name">Vakit Yükleniyor...</h1>
+                    <div class="countdown" id="prayer-countdown">--:--:--</div>
+                </div>
+                <div class="times-grid" id="prayer-times-grid"></div>
+                <div class="weekly-times-container">
+                    <h3>Haftalık Namaz Vakitleri</h3>
+                    <div class="weekly-table-wrapper">
+                        <table id="weekly-times-table">
+                            <thead><tr><th>Tarih</th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>Akşam</th><th>Yatsı</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- Günlük İçerik -->
+            <section class="daily-content-section">
+                <div class="content-card daily-card-ayet">
+                    <h3><i class="fa-solid fa-book-open"></i> Günün Âyeti</h3>
+                    <div id="daily-ayet" class="daily-text-content">Yükleniyor...</div>
+                    <div class="daily-card-footer"><i class="fa-solid fa-star-and-crescent"></i> Kur'an-ı Kerîm</div>
+                </div>
+                <div class="content-card daily-card-hadis">
+                    <h3><i class="fa-solid fa-comment-dots"></i> Günün Hadisi</h3>
+                    <div id="daily-hadis" class="daily-text-content">Yükleniyor...</div>
+                    <div class="daily-card-footer"><i class="fa-solid fa-feather-pointed"></i> Hadis-i Şerif</div>
+                </div>
+                <div class="content-card daily-card-dua">
+                    <h3><i class="fa-solid fa-hands-praying"></i> Günün Duası</h3>
+                    <div id="daily-dua" class="daily-text-content">Yükleniyor...</div>
+                    <div class="daily-card-footer"><i class="fa-solid fa-heart"></i> Öz Dua</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Quran Viewer - Yeni PDF Tabanlı Sistem -->
+    <div id="quran-screen" class="screen hidden quran-mode">
+        <header class="quran-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button onclick="app.closeQuran()" class="btn-icon" title="Kapat"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="logo">Kur'an-ı Kerim</div>
+            </div>
+            
+            <div class="quran-controls">
+                <button onclick="quranApp.showSuraSelector()" class="btn-mode" title="Sure Seç"><i class="fa-solid fa-list-ul"></i> Sure Seç</button>
+                <div style="width: 1px; height: 24px; background: var(--glass-border); margin: 0 5px;"></div>
+                <button onclick="quranApp.prevPage()" class="btn-icon" title="Önceki Sayfa"><i class="fa-solid fa-chevron-left"></i></button>
+                <span id="page-number" style="margin:0 10px; font-weight:600;">1 / 604</span>
+                <button onclick="quranApp.nextPage()" class="btn-icon" title="Sonraki Sayfa"><i class="fa-solid fa-chevron-right"></i></button>
+                <div style="width: 1px; height: 24px; background: var(--glass-border); margin: 0 5px;"></div>
+                <button onclick="app.openMeal(quranApp.currentPage)" class="btn-mode" title="Sayfanın Mealini Oku"><i class="fa-solid fa-language"></i> Meali Oku</button>
+                <button onclick="quranApp.stopAudio()" class="btn-icon" title="Sesi Durdur"><i class="fa-solid fa-stop"></i></button>
+            </div>
+        </header>
+
+        <div class="quran-layout">
+            <!-- Kuran Sayfa Görüntüleme - Diyanet API -->
+            <div class="quran-api-container" id="pdf-canvas-container" style="flex:1;">
+                <div style="text-align:center;padding:80px;color:var(--gold-primary);"><i class="fa-solid fa-book-quran" style="font-size:48px;"></i></div>
+            </div>
+        </div>
+
+        <div class="quran-footer">
+            <div style="display:flex; justify-content:center; align-items:center; flex:1;">
+                <input type="number" id="page-input" min="1" max="604" value="1" style="width:80px; padding:8px; border-radius:8px; border:1px solid var(--border-color); text-align:center;" onchange="quranApp.goToPage(parseInt(this.value))">
+                <button onclick="quranApp.goToPage(parseInt(document.getElementById('page-input').value))" class="btn-primary" style="padding:8px 16px; margin-left:8px;">Git</button>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+                <i class="fa-solid fa-info-circle"></i> Ayete tıklayarak ses dinleyebilirsiniz
+            </div>
+        </div>
+    </div>
+
+    <!-- Meal Screen -->
+    <div id="meal-screen" class="screen hidden">
+        <header class="app-header">
+            <div class="logo" style="cursor:pointer;" onclick="app.closeMeal()"><i class="fa-solid fa-arrow-left"></i> Mealler</div>
+            <div class="header-actions">
+                <select id="meal-lang-select" onchange="mealApp.setLanguage(this.value)" style="padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--glass-bg); color:var(--text-main); font-family:inherit;">
+                    <option value="tr" selected>Türkçe</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="es">Español</option>
+                    <option value="ru">Русский</option>
+                </select>
+                <button onclick="mealApp.stopAudio()" class="btn-icon" title="Sesi Durdur"><i class="fa-solid fa-stop"></i></button>
+            </div>
+        </header>
+        <div class="quran-layout">
+            <div class="translation-content" id="meal-full-content" style="flex:1; max-width:800px; margin:0 auto; padding:20px; overflow-y:auto; padding-bottom:100px;">
+                <div style="text-align:center;padding:80px;color:var(--gold-primary);"><i class="fa-solid fa-language" style="font-size:48px;"></i></div>
+            </div>
+        </div>
+        <div class="quran-footer" style="justify-content:center;">
+            <div>
+                <button onclick="mealApp.prevPage()" class="btn-primary" style="margin-right:8px;"><i class="fa-solid fa-chevron-left"></i> Önceki</button>
+                <input type="number" id="meal-page-input" min="1" max="604" value="1" style="width:80px; padding:8px; border-radius:8px; border:1px solid var(--border-color); text-align:center;" onchange="mealApp.goToPage(parseInt(this.value))">
+                <span id="meal-page-number" style="margin: 0 10px; font-weight:bold; font-size:16px;">1 / 604</span>
+                <button onclick="mealApp.nextPage()" class="btn-primary" style="margin-left:8px;">Sonraki <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sura Index Modal -->
+    <div id="sura-index-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-list-ol"></i> Sure Seç</h2>
+                <button onclick="document.getElementById('sura-index-modal').classList.add('hidden')" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="sura-index-body" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:8px; padding:15px;"></div>
+        </div>
+    </div>
+
+    <!-- Sure Seçici Modal -->
+    <div id="sura-selector-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-list-ol"></i> Sure Seç</h2>
+                <button onclick="document.getElementById('sura-selector-modal').classList.add('hidden')" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="sura-selector-body" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap:8px; padding:15px; max-height:500px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- Chatbot Modal -->
+    <div id="chatbot-modal" class="modal hidden">
+        <div class="modal-content chat-content">
+            <div class="modal-header chatbot-header">
+                <div class="chatbot-avatar">
+                    <div class="chatbot-takke"></div>
+                    <div class="chatbot-face"><span class="chatbot-eye"></span><span class="chatbot-eye"></span></div>
+                    <div class="chatbot-sakal"></div>
+                </div>
+                <h2>Çelebi</h2>
+                <button onclick="app.toggleChatbot()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="chat-setup" class="hidden" style="padding:40px; text-align:center;">
+                <i class="fa-solid fa-key" style="font-size:48px; color:var(--primary-color); margin-bottom:15px;"></i>
+                <h3>API Anahtarınızı Girin</h3>
+                <p style="font-size:12px; color:#666; margin-top:5px;">Ücretsiz anahtar almak için <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--primary-color); font-weight:600;">buraya tıklayın</a></p>
+                <input type="text" id="chat-apikey-input" placeholder="Google Gemini API Key" style="width:100%; padding:12px; margin:15px 0; border-radius:8px; border:1px solid var(--border-color);">
+                <button onclick="app.saveChatApiKey()" class="btn-primary">Kaydet</button>
+            </div>
+            <div id="chat-window" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+                <div id="chat-messages" style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:12px;">
+                    <div class="message bot">Vakitleriniz hayrolsun canım kardaşım, safalar getirdiniz divanımıza! Ben acizane Çelebi... Gönlünüze daralık veren, zihninizi bulandıran ne sual varsa lütfedip çekinmeden zikredin. Risale-i Nur nurlarından, hakikat kıssalarından veya namaz vakitlerinden ne feyizlenmek isterseniz bu dostunuz buradadır. Buyurun, kelam sizindir...</div>
+                </div>
+                <div style="padding:15px 20px; background:rgba(0,0,0,0.3); border-top:1px solid rgba(212,175,55,0.15); display:flex; gap:12px;">
+                    <input type="text" id="chat-input" placeholder="Sorunuzu buraya yazın..." style="flex:1;" onkeypress="if(event.key==='Enter') app.sendMessage()">
+                    <button onclick="app.sendMessage()" style="width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg, #d4af37 0%, #a07d1a 100%); border:none; color:#1a1a1a; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(212,175,55,0.3); transition:all 0.3s ease;"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kıssalar Modal -->
+    <div id="kissalar-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header"><h2>İslami Kıssalar</h2><button onclick="app.closeKissalar()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" style="padding:20px;">
+                <div style="margin-bottom:20px;">
+                    <input type="text" id="kissa-search" placeholder="Kıssa ara..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-main); outline:none;" oninput="app.filterKissalar()">
+                </div>
+                <div id="kissalar-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:15px; max-height:60vh; overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kıssa Detay Modal -->
+    <div id="kissa-detail-modal" class="modal hidden">
+        <div class="modal-content" style="max-width:600px;">
+            <div class="modal-header"><h2 id="kissa-detail-title">Kıssa Başlığı</h2><button onclick="app.closeKissaDetail()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" style="padding:25px;">
+                <div style="margin-bottom:15px;">
+                    <span id="kissa-detail-category" style="display:inline-block; background:rgba(212,175,55,0.15); color:var(--gold-primary); padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600;"></span>
+                </div>
+                <div id="kissa-detail-story" style="line-height:1.8; color:var(--text-main); margin-bottom:20px; font-size:15px;"></div>
+                <div style="background:rgba(212,175,55,0.08); border-left:4px solid var(--gold-primary); padding:15px; border-radius:0 8px 8px 0;">
+                    <strong style="color:var(--gold-primary); font-size:14px;">Öğüt:</strong>
+                    <p id="kissa-detail-lesson" style="margin-top:8px; color:var(--text-muted); font-style:italic; font-size:14px;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kitaplık Modal -->
+    <div id="kitaplik-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header"><h2>Risale-i Nur Kitaplığı</h2><button onclick="app.closeKitaplik()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" style="padding:20px;">
+                <div id="kitaplik-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:15px; max-height:60vh; overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kitap Okuma Modal -->
+    <div id="kitap-okuma-modal" class="modal hidden">
+        <div class="modal-content" style="max-width:900px; height:90vh; display:flex; flex-direction:column;">
+            <div class="modal-header">
+                <h2 id="kitap-okuma-baslik">Kitap Adı</h2>
+                <button onclick="app.closeKitapOkuma()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+                <div style="padding:10px 20px; background:rgba(0,0,0,0.3); display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,175,55,0.15);">
+                    <span id="kitap-sayfa-no" style="color:var(--text-muted); font-size:14px;">Sayfa 1</span>
+                    <div style="display:flex; gap:10px;">
+                        <button onclick="app.oncekiSayfa()" class="btn-icon" title="Önceki Sayfa"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="app.sonrakiSayfa()" class="btn-icon" title="Sonraki Sayfa"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div id="kitap-sayfa-container" style="flex:1; overflow-y:auto; padding:20px; background:#f9f4e8;">
+                    <iframe id="kitap-iframe" style="width:100%; height:100%; border:none;"></iframe>
+                </div>
+                <div style="padding:10px 20px; background:rgba(0,0,0,0.3); text-align:center; color:var(--text-muted); font-size:12px; border-top:1px solid rgba(212,175,55,0.15);">
+                    Sağa kaydırarak sonraki sayfaya, sola kaydırarak önceki sayfaya geçebilirsiniz
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content explore-content">
+            <div class="modal-header"><h2>İslami Menü</h2><button onclick="app.toggleSettings()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body explore-body">
+                <div class="explore-grid">
+                    <div class="explore-card" onclick="app.openKissalar()"><i class="fa-solid fa-book-open"></i><h4>Kıssalar</h4></div>
+                    <div class="explore-card" onclick="app.openHadithLibrary()"><i class="fa-solid fa-book"></i><h4>Hadis Kütüphanesi</h4></div>
+                    <div class="explore-card" onclick="app.openDuaLibrary()"><i class="fa-solid fa-hands-praying"></i><h4>Dua Kütüphanesi</h4></div>
+                    <div class="explore-card" onclick="app.openImportantDays()"><i class="fa-solid fa-star-and-crescent"></i><h4>Önemli Dini Günler</h4></div>
+                    <div class="explore-card" onclick="app.openCalendar()"><i class="fa-solid fa-calendar-days"></i><h4>İslami Takvim</h4></div>
+                    <div class="explore-card" id="cami-btn" onclick="app.findNearestMosques()"><i class="fa-solid fa-mosque"></i><h4>En Yakın Cami</h4></div>
+                    <div class="explore-card" id="tarihi-btn" onclick="app.showHistoricalPlaces()"><i class="fa-solid fa-map-location-dot"></i><h4>Tarihi Mekanlar</h4></div>
+                    <div class="explore-card" onclick="app.showBabyNames()"><i class="fa-solid fa-baby"></i><h4>Çocuk İsimleri</h4></div>
+                    <div class="explore-card" onclick="app.openQibla()"><i class="fa-solid fa-compass"></i><h4>Kıble Pusulası</h4></div>
+                    <div class="explore-card" onclick="zikirmatikApp.open()"><i class="fa-solid fa-circle-notch"></i><h4>Zikirmatik</h4></div>
+                    <div class="explore-card" onclick="app.openZikirNotebook()"><i class="fa-solid fa-note-sticky"></i><h4>Zikir Not Defteri</h4></div>
+                </div>
+                <hr>
+                <!-- Arka Plan Seçici - Hazır Camiler -->
+                <div class="setting-item">
+                    <label>Hazır Arka Planlar</label>
+                    <div class="preset-bg-grid">
+                        <button onclick="app.setPresetBg('default')" class="preset-bg-btn" title="Klasik Tema">
+                            <div class="preset-bg-thumb" style="background:linear-gradient(135deg,#0f2027,#2c5364);"></div>
+                            <span>Klasik Mavi</span>
+                        </button>
+                        <button onclick="app.setPresetBg('ayasofya')" class="preset-bg-btn" title="Ayasofya">
+                            <div class="preset-bg-thumb" style="background:url('https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?w=100&q=60') center/cover;"></div>
+                            <span>Ayasofya</span>
+                        </button>
+                        <button onclick="app.setPresetBg('sultanahmet')" class="preset-bg-btn" title="Sultanahmet">
+                            <div class="preset-bg-thumb" style="background:url('https://images.unsplash.com/photo-1527838832700-5059252407fa?w=100&q=60') center/cover;"></div>
+                            <span>Sultanahmet</span>
+                        </button>
+
+                        <button onclick="app.setPresetBg('mescidaksa')" class="preset-bg-btn" title="Mescid-i Aksa">
+                            <div class="preset-bg-thumb" style="background:url('https://images.pexels.com/photos/5499816/pexels-photo-5499816.jpeg?auto=compress&cs=tinysrgb&w=200') center/cover;"></div>
+                            <span>Mescid-i Aksâ</span>
+                        </button>
+                        <button onclick="app.setPresetBg('mescidinebevi')" class="preset-bg-btn" title="Mescid-i Nebi">
+                            <div class="preset-bg-thumb" style="background:url('https://img.magnific.com/premium-photo/madinah-masjid-al-nabawi-nabawi-mosque-mosque-prophet-medina_715714-374.jpg?semt=ais_hybrid&w=200&q=80') center/cover;"></div>
+                            <span>Mescid-i Nebevî</span>
+                        </button>
+                        <button onclick="app.setPresetBg('green')" class="preset-bg-btn" title="İslami Yeşil">
+                            <div class="preset-bg-thumb" style="background:radial-gradient(ellipse at 20% 30%, #145a32 0%, #0a2f1a 50%), radial-gradient(ellipse at 80% 70%, #1a7a42 0%, #0a2f1a 50%);"></div>
+                            <span>İslami Yeşil</span>
+                        </button>
+                    </div>
+                    <!-- Çoklu Resim Galerisi (Özel Arka Plan) -->
+                    <div class="bg-gallery-section" style="margin-top:20px; padding:15px; background:linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01)); border:1px solid rgba(212,175,55,0.2); border-radius:16px;">
+                        <label style="display:block;margin-bottom:12px;font-weight:700;color:var(--gold-primary);font-size:16px;cursor:pointer;" onclick="app.openBgEditor()"><i class="fa-solid fa-camera-retro"></i> Özel Tema (Hüsn-ü Hatıra) <span style="font-size:11px;font-weight:400;color:var(--text-muted);margin-left:8px;">(Düzenlemek için tıklayın)</span></label>
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Dilediğiniz manevi görselleri yükleyerek kendi temanızı tasarlayın. Resimleri taşıyabilir, boyutlandırabilir ve arka plana kaydedebilirsiniz.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Namaz Guide Screen -->
+    <div id="namaz-screen" class="screen hidden">
+        <header class="app-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button onclick="app.closeNamazGuide()" class="btn-icon"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="logo">Namaz Rehberi</div>
+            </div>
+            <div class="header-actions">
+                <div class="lang-dropdown">
+                    <button class="btn-mode">LANGUAGES <i class="fa-solid fa-caret-down"></i></button>
+                    <div class="lang-content">
+                        <button onclick="namazApp.setLanguage('tr')">Türkçe</button>
+                        <button onclick="namazApp.setLanguage('en')">English</button>
+                        <button onclick="namazApp.setLanguage('fr')">Français</button>
+                        <button onclick="namazApp.setLanguage('es')">Español</button>
+                        <button onclick="namazApp.setLanguage('ja')">日本語</button>
+                        <button onclick="namazApp.setLanguage('zh')">中文</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="dashboard-content" id="namaz-content-body">
+            <!-- Namaz content will be loaded here -->
+        </main>
+    </div>
+
+    <!-- Biographies Screen -->
+    <div id="bio-screen" class="screen hidden">
+        <header class="app-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button onclick="app.closeBiographies()" class="btn-icon"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="logo">Peygamberler &amp; Alimler</div>
+            </div>
+        </header>
+        <main class="dashboard-content" id="bio-content-body">
+            <!-- Bio content will be loaded here -->
+        </main>
+    </div>
+
+    <!-- Qibla Compass Modal -->
+    <div id="qibla-modal" class="modal hidden">
+        <div class="modal-content" style="max-width:400px; text-align:center; background:var(--card-bg-solid); border:1px solid var(--glass-border); border-radius:24px;">
+            <div class="modal-header"><h2>Kıble Pusulası</h2><button onclick="app.closeQibla()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" style="padding:40px 20px; position:relative;">
+                <div id="qibla-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:var(--card-bg-solid); z-index:10; display:flex; flex-direction:column; justify-content:center; align-items:center; border-radius:0 0 24px 24px; padding:20px;">
+                    <i class="fa-solid fa-compass" style="font-size:60px; color:var(--gold-primary); margin-bottom:20px;"></i>
+                    <h3 style="margin-bottom:15px;">Kıble Pusulası İzni</h3>
+                    <p style="font-size:14px; color:var(--text-muted); margin-bottom:25px; line-height:1.5;">Kıbleyi doğru hesaplayabilmemiz için cihaz pusulası (jiroskop) erişimine izin vermeniz gerekmektedir.</p>
+                    <button id="pusula-btn" onclick="app.startQiblaCompass()" class="btn-primary" style="padding:12px 30px; font-size:16px;"><i class="fa-solid fa-location-arrow"></i> Pusulayı Başlat</button>
+                </div>
+                <div id="qibla-compass" style="width:280px; height:280px; border-radius:50%; border:8px solid #1a1a1a; margin:0 auto; position:relative; background:radial-gradient(circle, #fdf0d5 0%, #d4af37 100%); box-shadow:0 15px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.4);">
+                    <div style="position:absolute; width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-family:'Amiri', serif; font-size:24px; font-weight:bold; color:#1a1a1a;">
+                        <span style="position:absolute; top:12px;">N</span>
+                        <span style="position:absolute; bottom:12px;">S</span>
+                        <span style="position:absolute; right:18px;">E</span>
+                        <span style="position:absolute; left:18px;">W</span>
+                    </div>
+                    <div id="pusula-igne" style="position:absolute; top:10%; left:50%; width:16px; height:80%; margin-left:-8px; background:linear-gradient(to bottom, #e53935 50%, #1a1a1a 50%); border-radius:8px 8px 4px 4px; transition:transform 0.1s ease-out, box-shadow 0.3s ease; box-shadow: 2px 2px 8px rgba(0,0,0,0.4); z-index:2; transform-origin:center center;">
+                        <div style="position:absolute; top:-25px; left:50%; transform:translateX(-50%); font-size:24px; color:#e53935;"><i class="fa-solid fa-kaaba"></i></div>
+                    </div>
+                    <div style="position:absolute; top:50%; left:50%; width:24px; height:24px; background:#d4af37; border:4px solid #1a1a1a; border-radius:50%; transform:translate(-50%, -50%); z-index:3; box-shadow:0 2px 5px rgba(0,0,0,0.5);"></div>
+                </div>
+                <div id="qibla-text" style="font-weight:700; font-size:18px; color:var(--gold-primary); margin-top:30px;">Kıble Yönü Bekleniyor...</div>
+                <p style="font-size:13px; color:var(--text-muted); margin-top:10px; line-height:1.5;">Cihazınızı düz bir zemine koyun ve pusula butonuna tıklayın (Sadece desteklenen mobil cihazlarda çalışır).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zikirmatik Modal -->
+    <div id="zikirmatik-modal" class="modal hidden">
+        <div class="modal-content zikirmatik-content">
+            <div class="modal-header zikirmatik-header">
+                <h2><i class="fa-solid fa-circle-notch"></i> Zikirmatik</h2>
+                <div class="zikirmatik-header-actions">
+                    <button onclick="zikirmatikApp.toggleSound()" class="btn-icon" id="zikirmatik-sound-btn" title="Ses Aç/Kapat">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <button onclick="zikirmatikApp.close()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            
+            <div class="zikirmatik-tabs">
+                <button onclick="zikirmatikApp.setTab('tesbih')" id="tab-tesbih" class="btn-mode active"><i class="fa-solid fa-hands-praying"></i> Tesbih Zikri</button>
+                <button onclick="zikirmatikApp.setTab('diğer')" id="tab-diğer" class="btn-mode"><i class="fa-solid fa-list-ul"></i> Tüm Zikirler</button>
+            </div>
+            
+            <div class="modal-body zikirmatik-body">
+                <!-- Tesbih Zikri Section -->
+                <div id="section-tesbih" class="zikirmatik-section">
+                    <div class="zikirmatik-note">
+                        <i class="fa-solid fa-circle-info"></i> Namaz tesbihi çekiyorsanız 33 kere <strong>SUBHANALLAH</strong>, 33 kere <strong>ELHAMDULİLLAH</strong>, 33 kere <strong>ALLAHUEKBER</strong> diyiniz.
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(212,175,55,0.05); border:1px solid rgba(212,175,55,0.15); border-radius:12px; padding:10px 16px; margin-bottom:15px;">
+                        <span style="font-size:13.5px; font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-mosque" style="color:var(--gold-primary);"></i> 33'lük Namaz Modu Sınırı</span>
+                        <label class="switch-container" style="position:relative; display:inline-block; width:44px; height:24px;">
+                            <input type="checkbox" id="namaz-modu-switch" checked onchange="zikirmatikApp.toggleNamazModu()" style="opacity:0; width:0; height:0;">
+                            <span class="switch-slider" style="position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:rgba(255,255,255,0.1); transition:.4s; border-radius:34px; border:1px solid var(--glass-border);"></span>
+                        </label>
+                    </div>
+                    <div class="tesbih-grid">
+                        <div class="tesbih-card" id="card-subhanallah" onclick="zikirmatikApp.increment('subhanallah', event)">
+                            <div class="tesbih-visual">
+                                <svg class="progress-ring" width="100" height="100">
+                                    <circle class="progress-ring__circle" stroke="#d4af37" stroke-width="5" fill="transparent" r="44" cx="50" cy="50"/>
+                                </svg>
+                                <div class="tesbih-counter-val" id="val-subhanallah">0</div>
+                            </div>
+                            <h4>SUBHANALLAH</h4>
+                            <div class="tesbih-card-footer">
+                                <span class="target-info">Hedef: 33</span>
+                                <button onclick="zikirmatikApp.reset('subhanallah', event)" class="btn-reset-mini" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="tesbih-card" id="card-elhamdulillah" onclick="zikirmatikApp.increment('elhamdulillah', event)">
+                            <div class="tesbih-visual">
+                                <svg class="progress-ring" width="100" height="100">
+                                    <circle class="progress-ring__circle" stroke="#d4af37" stroke-width="5" fill="transparent" r="44" cx="50" cy="50"/>
+                                </svg>
+                                <div class="tesbih-counter-val" id="val-elhamdulillah">0</div>
+                            </div>
+                            <h4>ELHAMDULİLLAH</h4>
+                            <div class="tesbih-card-footer">
+                                <span class="target-info">Hedef: 33</span>
+                                <button onclick="zikirmatikApp.reset('elhamdulillah', event)" class="btn-reset-mini" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="tesbih-card" id="card-allahuekber" onclick="zikirmatikApp.increment('allahuekber', event)">
+                            <div class="tesbih-visual">
+                                <svg class="progress-ring" width="100" height="100">
+                                    <circle class="progress-ring__circle" stroke="#d4af37" stroke-width="5" fill="transparent" r="44" cx="50" cy="50"/>
+                                </svg>
+                                <div class="tesbih-counter-val" id="val-allahuekber">0</div>
+                            </div>
+                            <h4>ALLAHUEKBER</h4>
+                            <div class="tesbih-card-footer">
+                                <span class="target-info">Hedef: 33</span>
+                                <button onclick="zikirmatikApp.reset('allahuekber', event)" class="btn-reset-mini" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Diğer Zikirler Section -->
+                <div id="section-diğer" class="zikirmatik-section hidden">
+                    <!-- Dinamik Kategoriler Yüklenecek -->
+                    <div id="other-zikirs-container"></div>
+                    
+                    <!-- Özel Zikir Ekleme -->
+                    <div class="add-custom-zikir">
+                        <h4><i class="fa-solid fa-plus"></i> Kendi Zikrini Ekle</h4>
+                        <div class="add-zikir-form">
+                            <input type="text" id="custom-zikir-name" placeholder="Zikir adı (örn: Lâ ilâhe illallâh)">
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <input type="number" id="custom-zikir-target" placeholder="Hedef (örn: 99)" min="1" value="99" style="flex:1;">
+                                <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-main); cursor:pointer; user-select:none; white-space:nowrap;">
+                                    <input type="checkbox" id="custom-zikir-unlimited" onchange="document.getElementById('custom-zikir-target').disabled = this.checked;" style="width:16px; height:16px; accent-color:var(--gold-primary);"> Sınırsız
+                                </label>
+                            </div>
+                            <button onclick="zikirmatikApp.addCustomZikir()" class="btn-primary"><i class="fa-solid fa-save"></i> Ekle</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="zikirmatik-footer">
+                <div class="global-info">
+                    <span>Toplam Çekilen: <strong id="global-total-count">0</strong></span>
+                </div>
+                <button onclick="zikirmatikApp.resetAll()" class="btn-text btn-reset-all"><i class="fa-solid fa-trash-can"></i> Tümünü Sıfırla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Arka Plan Editör Modal -->
+    <div id="bg-editor-modal" class="modal hidden">
+        <div class="modal-content bg-editor-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-palette"></i> Arka Plan Editörü</h2>
+                <button onclick="app.closeBgEditor()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body bg-editor-body">
+                <div class="bg-editor-toolbar">
+                    <input type="file" id="bg-editor-upload" hidden multiple accept="image/*" onchange="bgEditorApp.handleImageUpload(event)">
+                    <button onclick="document.getElementById('bg-editor-upload').click()" class="btn-primary"><i class="fa-solid fa-image"></i> Resim Ekle</button>
+                    <button onclick="bgEditorApp.deleteSelected()" class="btn-text" style="color:#e53935;"><i class="fa-solid fa-trash"></i> Seçileni Sil</button>
+                    <button onclick="bgEditorApp.clearCanvas()" class="btn-text"><i class="fa-solid fa-eraser"></i> Temizle</button>
+                    <div style="flex:1;"></div>
+                    <button onclick="bgEditorApp.saveBackground()" class="btn-primary"><i class="fa-solid fa-save"></i> Kaydet</button>
+                </div>
+                <div class="bg-editor-canvas-container">
+                    <div class="bg-editor-preview-info">
+                        <i class="fa-solid fa-info-circle"></i> 
+                        <span>Dikdörtgenin ortası arka planın tam ortasına denk gelecek şekilde ayarlayın</span>
+                    </div>
+                    <canvas id="bg-editor-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Modal (Tefsir, Cami vb.) -->
+    <div id="content-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header"><h2 id="content-modal-title">Başlık</h2><button onclick="app.closeContentModal()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body" id="content-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Zikir Not Defteri Modal -->
+    <div id="zikir-notebook-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-note-sticky"></i> Zikirmatik Not Defterim</h2>
+                <button onclick="app.closeZikirNotebook()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="zikir-notebook-content" style="max-height: 70vh; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Önemli Dini Günler Modal -->
+    <div id="important-days-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-star-and-crescent"></i> Önemli Dini Günler</h2>
+                <button onclick="app.closeImportantDays()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="important-days-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- İslami Takvim Modal -->
+    <div id="calendar-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-calendar-days"></i> İslami Takvim</h2>
+                <button onclick="app.closeCalendar()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="calendar-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Takvim Not Defteri Modal -->
+    <div id="calendar-note-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-note-sticky"></i> Takvim Notu</h2>
+                <button onclick="app.closeCalendarNote()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="calendar-note-date" style="font-size: 18px; color: var(--gold-primary); font-weight: 600; margin-bottom: 15px;"></div>
+                <textarea id="calendar-note-text" style="width: 100%; min-height: 200px; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--glass-bg); color: var(--text-main); font-family: inherit; font-size: 14px; resize: vertical;" placeholder="Notunuzu buraya yazın..."></textarea>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button onclick="app.saveCalendarNote()" class="btn-primary" style="flex: 1;"><i class="fa-solid fa-save"></i> Kaydet</button>
+                    <button onclick="app.deleteCalendarNote()" class="btn-text" style="color: #e53935;"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forum Modal -->
+    <div id="forum-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-comments"></i> İslami Forum</h2>
+                <button onclick="app.closeForum()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div style="margin-bottom: 20px;">
+                    <button onclick="app.showNewQuestionForm()" class="btn-primary"><i class="fa-solid fa-plus"></i> Yeni Soru Sor</button>
+                </div>
+                
+                <div id="new-question-form" class="hidden" style="margin-bottom: 20px; padding: 20px; background: rgba(212,175,55,0.1); border-radius: 12px; border: 1px solid var(--glass-border);">
+                    <h3 style="color: var(--gold-primary); margin-bottom: 15px;">Yeni Soru</h3>
+                    <input type="text" id="forum-question-title" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-main); margin-bottom: 15px; outline: none;" placeholder="Soru başlığı">
+                    <textarea id="forum-question-content" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-main); min-height: 100px; margin-bottom: 15px; outline: none;" placeholder="Soru detayı"></textarea>
+                    <button onclick="app.submitForumQuestion()" class="btn-primary">Soruyu Gönder</button>
+                    <button onclick="app.hideNewQuestionForm()" class="btn-text">İptal</button>
+                </div>
+                
+                <div id="forum-questions" style="max-height: 500px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="user-profile-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-user"></i> Profil Özelleştirme</h2>
+                <button onclick="app.closeUserProfile()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div id="profile-avatar" style="width: 100px; height: 100px; border-radius: 50%; background: var(--gold-primary); color: #1a1a1a; display: flex; justify-content: center; align-items: center; font-size: 40px; font-weight: bold; margin: 0 auto 15px; cursor: pointer; position: relative; overflow: hidden;">
+                        <input type="file" id="profile-image-upload" accept="image/*" style="display: none;" onchange="app.handleProfileImageUpload(event)">
+                        <span id="profile-avatar-text"></span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 12px; margin-top: 5px;">Avatar'a tıklayarak resim ekleyebilirsiniz</p>
+                    <h3 id="profile-username" style="color: var(--gold-primary);"></h3>
+                    <p id="profile-email" style="color: var(--text-muted);"></p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--gold-primary); margin-bottom: 8px; font-weight: 500;">Kullanıcı Adı</label>
+                    <input type="text" id="edit-username" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-main); outline: none;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--gold-primary); margin-bottom: 8px; font-weight: 500;">Yeni Şifre</label>
+                    <input type="password" id="edit-password" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-main); outline: none;" placeholder="Şifrenizi değiştirmek için boş bırakın">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--gold-primary); margin-bottom: 8px; font-weight: 500;">Arka Plan Rengi</label>
+                    <select id="background-color-select" onchange="app.changeBackgroundColor(this.value)" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-main); outline: none;">
+                        <option value="#000000">Siyah</option>
+                        <option value="#0a0f0d">Koyu Yeşil</option>
+                        <option value="#1a1a2e">Koyu Mavi</option>
+                        <option value="#2d132c">Koyu Mor</option>
+                        <option value="#1e3d59">Koyu Lacivert</option>
+                        <option value="#0f0f0f">Koyu Gri</option>
+                    </select>
+                </div>
+                <button onclick="app.saveUserProfile()" class="btn-primary" style="width: 100%;">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word Meaning Modal -->
+    <div id="word-meaning-modal" class="modal hidden">
+        <div class="modal-content large-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-language"></i> Kelime Anlamı</h2>
+                <button onclick="app.closeWordMeaning()" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--gold-primary); margin-bottom: 8px; font-weight: 500;">Anlam Dili</label>
+                    <select id="word-meaning-language" onchange="app.updateWordMeaningLanguage(this.value)" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text-main); outline: none;">
+                        <option value="tr">🇹🇷 Türkçe</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="ar">🇸🇦 العربية</option>
+                        <option value="de">🇩🇪 Deutsch</option>
+                        <option value="fr">🇫🇷 Français</option>
+                        <option value="es">🇪🇸 Español</option>
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="ur">🇵🇰 اردو</option>
+                    </select>
+                </div>
+                <div id="word-meaning-content" style="max-height: 500px; overflow-y: auto;">
+                    <p style="color: var(--text-muted); text-align: center; padding: 40px;">Kuran-ı Kerim sayfasını açın ve kelimelerin anlamını burada göreceksiniz.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="namaz.js"></script>
+    <script src="games.js"></script>
+    <script src="quran.js"></script>
+    <script src="zikirmatik.js"></script>
+    <script src="bio.js"></script>
+    <script src="celebi-qa-data.js"></script>
+    <script src="celebi-qa.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
